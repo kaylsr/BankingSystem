@@ -1,83 +1,103 @@
+import java.util.InputMismatchException;
 import java.util.Scanner;
 
 public class BankingSystem {
 
-    static String accountName = "John";
-    static double balance = 1000;
+    private final String accName;
+    private double balance;
 
-    public static void deposit(double a) {
-
-        balance = balance + a;
-
-        System.out.println("Deposit successful!");
-        System.out.println("New Balance: " + balance);
+    public BankingSystem(String accName, double initialBalance){
+        this.accName = accName;
+        this.balance = Math.max(0.0, initialBalance);
     }
 
-    public static void withdraw(double a) {
+    public void deposit(double amount){
+        if (amount <= 0){
+            System.out.println("Deposit amount must be greater than zero.");
+            return;
+        }
+        balance += amount;
+        System.out.println("Deposit Successful!");
+        System.out.printf("New balance: %.2f%n", balance);
+    }
 
-        if (a <= balance) {
-
-            balance = balance - a;
-
-            System.out.println("Withdrawal successful!");
-            System.out.println("New Balance: " + balance);
-
-        } else {
-            System.out.println("Insufficient balance.");
+    public void withdraw(double amount){
+        if(amount <= 0){
+            System.out.println("Withdrawal amount must be greater than zero.");
+            return;
+        }
+        if(amount <= balance){
+            balance -= amount;
+            System.out.println("Withdrawal Successful!");
+            System.out.printf("New balance: %.2f%n", balance);
+        } else{
+            System.out.println("Insufficient Balance.");
         }
     }
 
-    public static void display() {
+    public void display(){
+        System.out.println("Account Name: " + accName);
+        System.out.printf("Balance: %.2f%n", balance);
+    }
 
-        System.out.println("Account Name: " + accountName);
-        System.out.println("Balance: " + balance);
+    private static int readInt(Scanner sc, String prompt){
+        while(true){
+            System.out.print(prompt);
+            try {
+                int value = sc.nextInt();
+                sc.nextLine();
+                return value;
+            } catch (InputMismatchException e) {
+                System.out.println("Invalid Input: Please enter a whole number.");
+                sc.nextLine();
+            }
+        }
+    }
+    
+    private static double readDouble(Scanner sc, String prompt){
+        while(true){
+            System.out.print(prompt);
+            try {
+                double value = sc.nextDouble();
+                sc.nextLine();
+                return value;
+            } catch (InputMismatchException e) {
+                System.out.println("Invalid Amount: Please enter a numeric value.");
+                sc.nextLine();
+            }
+        }
     }
 
     public static void main(String[] args) {
-
         Scanner sc = new Scanner(System.in);
+        BankingSystem account = new BankingSystem("John", 1000.0);
 
-        int choice = 0;
-
+        int choice;
         do {
-
             System.out.println("\n===== BANKING SYSTEM =====");
             System.out.println("1. Display Account");
             System.out.println("2. Deposit");
             System.out.println("3. Withdraw");
             System.out.println("4. Exit");
 
-            System.out.print("Enter choice: ");
-            choice = sc.nextInt();
+            choice = readInt(sc, "Enter Choice: ");
 
-            if (choice == 1) {
-
-                display();
-
-            } else if (choice == 2) {
-
-                System.out.print("Enter amount: ");
-                double amount = sc.nextDouble();
-
-                deposit(amount);
-
-            } else if (choice == 3) {
-
-                System.out.print("Enter amount: ");
-                double amount = sc.nextDouble();
-
-                withdraw(amount);
-
-            } else if (choice == 4) {
-
-                System.out.println("Thank you for banking!");
-
-            } else {
-
-                System.out.println("Invalid choice.");
+            switch(choice){
+                case 1 -> account.display();
+                case 2 -> {
+                    double amount = readDouble(sc, "Enter Amount: ");
+                    account.deposit(amount);
+                }
+                case 3 -> {
+                    double amount = readDouble(sc, "Enter Amount: ");
+                    account.withdraw(amount);
+                }
+                case 4 -> System.out.println("Thank you for banking!");
+                default -> System.out.println("Invalid Choice!");
             }
 
         } while (choice != 4);
 
+        sc.close();
     }
 }
