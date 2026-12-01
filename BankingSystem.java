@@ -3,67 +3,95 @@ import java.util.Scanner;
 
 public class BankingSystem {
 
+    private static final String DEFAULT_ACCOUNT_NAME = "Unnamed Account";
+
     private final String accName;
     private double balance;
 
-    public BankingSystem(String accName, double initialBalance){
-        this.accName = accName;
-        this.balance = Math.max(0.0, initialBalance);
+    public BankingSystem(String accName, double initialBalance) {
+        this.accName = normalizeAccountName(accName);
+        this.balance = normalizeInitialBalance(initialBalance);
     }
 
-    public void deposit(double amount){
-        if (amount <= 0){
-            System.out.println("Deposit amount must be greater than zero.");
+    private static String normalizeAccountName(String name) {
+        if (name == null || name.isBlank()) {
+            return DEFAULT_ACCOUNT_NAME;
+        }
+        return name.trim();
+    }
+
+    private static double normalizeInitialBalance(double initialBalance) {
+        if (!Double.isFinite(initialBalance) || initialBalance < 0.0) {
+            return 0.0;
+        }
+        return initialBalance;
+    }
+
+    private static boolean isValidTransactionAmount(double amount) {
+        return Double.isFinite(amount) && amount > 0.0;
+    }
+
+    public void deposit(double amount) {
+        if (!isValidTransactionAmount(amount)) {
+            System.out.println("Invalid amount: Deposit must be a finite number greater than zero.");
             return;
         }
+
         balance += amount;
         System.out.println("Deposit Successful!");
         System.out.printf("New balance: %.2f%n", balance);
     }
 
-    public void withdraw(double amount){
-        if(amount <= 0){
-            System.out.println("Withdrawal amount must be greater than zero.");
+    public void withdraw(double amount) {
+        if (!isValidTransactionAmount(amount)) {
+            System.out.println("Invalid amount: Withdrawal must be a finite number greater than zero.");
             return;
         }
-        if(amount <= balance){
+
+        if (amount <= balance) {
             balance -= amount;
             System.out.println("Withdrawal Successful!");
             System.out.printf("New balance: %.2f%n", balance);
-        } else{
+        } else {
             System.out.println("Insufficient Balance.");
         }
     }
 
-    public void display(){
+    public void display() {
         System.out.println("Account Name: " + accName);
         System.out.printf("Balance: %.2f%n", balance);
     }
 
-    private static int readInt(Scanner sc, String prompt){
-        while(true){
+    private static void clearLine(Scanner sc) {
+        if (sc.hasNextLine()) {
+            sc.nextLine();
+        }
+    }
+
+    private static int readInt(Scanner sc, String prompt) {
+        while (true) {
             System.out.print(prompt);
             try {
                 int value = sc.nextInt();
-                sc.nextLine();
+                clearLine(sc);
                 return value;
             } catch (InputMismatchException e) {
                 System.out.println("Invalid Input: Please enter a whole number.");
-                sc.nextLine();
+                clearLine(sc);
             }
         }
     }
-    
-    private static double readDouble(Scanner sc, String prompt){
-        while(true){
+
+    private static double readDouble(Scanner sc, String prompt) {
+        while (true) {
             System.out.print(prompt);
             try {
                 double value = sc.nextDouble();
-                sc.nextLine();
+                clearLine(sc);
                 return value;
             } catch (InputMismatchException e) {
                 System.out.println("Invalid Amount: Please enter a numeric value.");
-                sc.nextLine();
+                clearLine(sc);
             }
         }
     }
@@ -82,7 +110,7 @@ public class BankingSystem {
 
             choice = readInt(sc, "Enter Choice: ");
 
-            switch(choice){
+            switch (choice) {
                 case 1 -> account.display();
                 case 2 -> {
                     double amount = readDouble(sc, "Enter Amount: ");
